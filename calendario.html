@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Pilar - Entre Estrellas</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0a0c;
+            --accent: #8b5cf6;
+            --accent-light: #c4b5fd;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f4f4f5;
+            --text-dim: #a1a1aa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 50% -20%, #2d1b69 0%, transparent 50%),
+                radial-gradient(circle at 0% 100%, #1e1b4b 0%, transparent 40%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #fff, var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--text-dim);
+            font-size: 1rem;
+        }
+
+        /* Card Frase del Día */
+        .daily-card {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .daily-card h3 {
+            color: var(--accent-light);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+        }
+
+        #dailyPhraseText {
+            font-size: 1.25rem;
+            font-weight: 300;
+            font-style: italic;
+            color: #e4e4e7;
+        }
+
+        /* Navegación */
+        .month-nav {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn-month {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            padding: 0.6rem 1.2rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .btn-month.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.4);
+        }
+
+        /* Calendario */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            background: var(--glass);
+            padding: 1.5rem;
+            border-radius: 24px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .day-label {
+            text-align: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-dim);
+            padding-bottom: 1rem;
+        }
+
+        .day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.2s ease;
+            position: relative;
+            cursor: default;
+        }
+
+        .day.unlocked {
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .day.unlocked:hover {
+            background: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .day.locked {
+            opacity: 0.2;
+            cursor: not-allowed;
+        }
+
+        .day.today {
+            border: 2px solid var(--accent);
+            color: var(--accent-light);
+        }
+
+        .day.special {
+            background: rgba(236, 72, 153, 0.1);
+            border: 1px dashed rgba(236, 72, 153, 0.4);
+        }
+
+        .dot {
+            width: 4px;
+            height: 4px;
+            background: var(--accent-light);
+            border-radius: 50%;
+            position: absolute;
+            bottom: 8px;
+        }
+
+        /* Modal Simple */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 2rem;
+        }
+
+        .modal-content {
+            background: #18181b;
+            border: 1px solid var(--glass-border);
+            padding: 2.5rem;
+            border-radius: 24px;
+            max-width: 500px;
+            width: 100%;
+            position: relative;
+            text-align: center;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1rem; right: 1rem;
+            background: none; border: none;
+            color: var(--text-dim);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        #modalPhrase {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8rem; }
+            .calendar-grid { gap: 5px; padding: 10px; }
+            .day { font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1 id="calendar-title">Calendario para Pilar</h1>
+            <p class="subtitle">Un pequeño recuerdo para cada día</p>
+        </header>
+
+        <section class="daily-card">
+            <h3 id="dailyPhraseDate">Frase de hoy</h3>
+            <div id="dailyPhraseText">Selecciona un día para recordar...</div>
+        </section>
+
+        <div class="month-nav">
+            <button class="btn-month active" id="novBtn">Noviembre</button>
+            <button class="btn-month" id="decBtn">Diciembre</button>
+        </div>
+
+        <div class="calendar-grid" id="calendarGrid">
+            </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-content">
+            <button class="close-modal" id="closeModal">&times;</button>
+            <h4 id="modalDate" style="color: var(--accent-light); margin-bottom: 0.5rem;"></h4>
+            <p id="modalPhrase"></p>
+        </div>
+    </div>
+
+    <script>
+        const phrases = {
+            '2025-11-14': "Recuerdo cuando celebrabas cada logro mío como si fuera tuyo, Pilar. Esa alegría me enseñó a valorar el esfuerzo.",
+            '2025-11-15': "Gracias por estar ahí con mis primeros códigos y avances; por vos también aprendí a programar JAJAJAJ.",
+            '2025-11-16': "Pilar, me enseñaste que el rencor no construye nada; siempre supe que podía hablarte con honestidad.",
+            '2025-11-17': "Siempre admiré tu preocupación genuina por mí; eso marcó cómo veo la amistad hoy.",
+            '2025-11-18': "Aunque nuestra historia terminó, no borra lo bueno que compartimos ni lo que significamos.",
+            '2025-11-19': "Pilar, todavía recuerdo la cadena de mariposa; un símbolo de crecer y volar por uno mismo.",
+            '2025-11-20': "Cada vez que me buscás para pedir ayuda, siento que nuestra conexión sigue viva y valiosa.",
+            '2025-11-21': "Gracias por tu paciencia, por no guardarnos rencor y enseñarme a perdonar de verdad.",
+            '2025-11-22': "Me acuerdo de tus palabras alentándome a no rendirme; todavía me inspiran.",
+            '2025-11-23': "Lo que fuimos nos dejó aprendizajes; lo que somos hoy es paz y cariño maduro.",
+            '2025-11-24': "Pilar, cada conversación que tenemos hoy me recuerda que la amistad puede evolucionar sin perder valor.",
+            '2025-11-25': "Me enseñaste que sanar no significa olvidar, sino aceptar lo que pasó y seguir.",
+            '2025-11-26': "Cada gesto tuyo, incluso los silenciosos, me hizo sentir cuidado y respetado.",
+            '2025-11-27': "A veces creo que nunca te dije lo pilas que sos; tu capacidad siempre me sorprendió.",
+            '2025-11-28': "Todavía recuerdo nuestras pequeñas celebraciones de cada logro; me hicieron sentir acompañado.",
+            '2025-11-29': "Lo que dolió también nos enseñó a crecer y a ser más conscientes del otro.",
+            '2025-11-30': "Pilar, nuestra historia me enseñó que el cariño puede transformarse sin desaparecer.",
+            '2025-12-01': "Cada recuerdo compartido sigue siendo parte de mi camino, y agradezco haberlo vivido contigo.",
+            '2025-12-02': "Me da paz que hoy podamos hablar sin mala vibra; eso es un logro que vale mucho.",
+            '2025-12-03': "La cadena de mariposa sigue siendo un símbolo de cómo cada uno crece por su cuenta.",
+            '2025-12-04': "Pilar, todavía recuerdo tu alegría celebrando mis logros; me enseñó a celebrar también los de otros.",
+            '2025-12-05': "Nuestra historia terminó, pero lo aprendido sigue presente en mis decisiones diarias.",
+            '2025-12-06': "Gracias por la confianza que siempre me diste, incluso cuando dudaba de mí mismo.",
+            '2025-12-07': "Me enseñaste que la comunicación sincera y tranquila siempre es mejor que guardar rencor.",
+            '2025-12-08': "Pilar, tus consejos y apoyo hicieron que los días difíciles fueran más fáciles de afrontar.",
+            '2025-12-09': "Aún me acuerdo de tu sonrisa cuando celebrábamos juntos algo pequeño; eso quedó grabado.",
+            '2025-12-10': "Hoy estaríamos cumpliendo un mes más de novios, pero no se pudo JAJAJAJ.",
+            '2025-12-11': "Lo importante no es lo que fuimos, sino lo que nos queda como aprendizaje y cariño.",
+            '2025-12-12': "Pilar, nuestra historia me enseñó que podemos cambiar sin dejar de ser parte del otro.",
+            '2025-12-13': "Cada paso que di contigo a mi lado me enseñó algo sobre esfuerzo y dedicación.",
+            '2025-12-14': "Hoy, hablar contigo es un recordatorio de que la amistad puede superar cualquier herida.",
+            '2025-12-15': "Me quedé con ganas de conocer a Rex.",
+            '2025-12-16': "La cadena de mariposa me recuerda que cada uno vuela a su tiempo, pero siempre se recuerda al otro.",
+            '2025-12-17': "Pilar, gracias por cada instante que compartimos con alegría y sin pretensiones.",
+            '2025-12-18': "Mi carrito que le robaste a tu hermano para mí todavía me hace reír.",
+            '2025-12-19': "Cada recuerdo de nuestra amistad me ayuda a ser mejor persona hoy.",
+            '2025-12-20': "Pilar, tus gestos y palabras me enseñaron que el cariño puede durar aunque cambien las circunstancias.",
+            '2025-12-21': "Cada palabra tuya me enseñó algo sobre confianza y respeto mutuo.",
+            '2025-12-22': "Pilar, todavía recuerdo cuando me animabas a no rendirme; eso sigue inspirándome.",
+            '2025-12-23': "La paz de hoy entre nosotros es fruto de todo lo vivido y aprendido juntos.",
+            '2025-12-24': "Quiero que el otro año sea diferente; ahora estaríamos tomando ponche o comiendo tamales en Navidad.",
+            '2025-12-25': "Pilar, la historia que vivimos sigue siendo una parte importante de mi vida.",
+            '2025-12-26': "En esta vida me tocó ser Rauw y vos la Rosalía JAJAJAJ.",
+            '2025-12-27': "Cada gesto tuyo me enseñó que la amistad puede ser profunda y sincera.",
+            '2025-12-28': "Todas las canciones de Grupo Frontera tienen tu nombre en mi memoria.",
+            '2025-12-29': "Las cartas que me hiciste, Pilar, yo sé que fueron con amor.",
+            '2025-12-30': "Por vos aprendi a programar JAJAJAJ",
+            '2025-12-31': "Cerramos este año con todo lo vivido; lo bueno, lo malo, lo que nos hizo reír y lo que nos enseñó. Gracias por cada recuerdo, cada carta, cada gesto y cada conversación sincera."
+        };
+
+        let currentView = 'november';
+        const today = new Date();
+
+        function render(month) {
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+            
+            const daysArr = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+            daysArr.forEach(d => grid.innerHTML += `<div class="day-label">${d}</div>`);
+
+            const year = 2025;
+            const monthIdx = month === 'november' ? 10 : 11;
+            const firstDay = new Date(year, monthIdx, 1).getDay();
+            const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+
+            for (let i = 0; i < firstDay; i++) {
+                grid.innerHTML += `<div></div>`;
+            }
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateStr = `${year}-${(monthIdx + 1).toString().padStart(2, '0')}-${d.toString().padStart(2, '0')}`;
+                const isPast = new Date(year, monthIdx, d) <= today;
+                const hasPhrase = phrases[dateStr];
+                const isToday = new Date().toDateString() === new Date(year, monthIdx, d).toDateString();
+                
+                // Ocultar días antes del 14 de Nov
+                if(month === 'november' && d < 14) {
+                    grid.innerHTML += `<div class="day" style="opacity:0.1">${d}</div>`;
+                    continue;
+                }
+
+                const dayEl = document.createElement('div');
+                dayEl.className = `day ${isPast && hasPhrase ? 'unlocked' : 'locked'} ${isToday ? 'today' : ''}`;
+                if(d === 24 || d === 31) dayEl.classList.add('special');
+                
+                dayEl.innerHTML = d;
+                if(hasPhrase && isPast) dayEl.innerHTML += `<div class="dot"></div>`;
+
+                if(isPast && hasPhrase) {
+                    dayEl.onclick = () => openModal(dateStr, phrases[dateStr]);
+                }
+
+                grid.appendChild(dayEl);
+            }
+        }
+
+        function openModal(date, phrase) {
+            document.getElementById('modalDate').innerText = date;
+            document.getElementById('modalPhrase').innerText = phrase;
+            document.getElementById('modalOverlay').style.display = 'flex';
+        }
+
+        document.getElementById('closeModal').onclick = () => {
+            document.getElementById('modalOverlay').style.display = 'none';
+        };
+
+        document.getElementById('novBtn').onclick = (e) => {
+            currentView = 'november';
+            document.querySelectorAll('.btn-month').forEach(b => b.classList.remove('active'));
+            e.target.classList.add('active');
+            render('november');
+        };
+
+        document.getElementById('decBtn').onclick = (e) => {
+            currentView = 'december';
+            document.querySelectorAll('.btn-month').forEach(b => b.classList.remove('active'));
+            e.target.classList.add('active');
+            render('december');
+        };
+
+        // Frase del día automática
+        const todayStr = `${today.getFullYear()}-${(today.getMonth()+1).toString().padStart(2,'0')}-${today.getDate().toString().padStart(2,'0')}`;
+        if(phrases[todayStr]) {
+            document.getElementById('dailyPhraseText').innerText = phrases[todayStr];
+            document.getElementById('dailyPhraseDate').innerText = "Tu mensaje de hoy";
+        }
+
+        render('november');
+    </script>
+</body>
+</html>

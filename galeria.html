@@ -1,0 +1,1226 @@
+<!doctype html>
+<html lang="es">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entre Estrellas y Recuerdos - Galería Pilar</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            font-family: 'Inter', -webkit-system-font, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #000000 0%, #0d0d0d 25%, #1a1a1a 50%, #2d1b69 75%, #4c1d95 100%);
+            color: #cccccc;
+            line-height: 1.6;
+            min-height: 100%;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated Galaxy Background */
+        .galaxy-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: 
+                radial-gradient(ellipse at 20% 50%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(255, 119, 198, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 40% 80%, rgba(120, 119, 255, 0.2) 0%, transparent 50%);
+        }
+
+        /* Animated Stars */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            background: linear-gradient(45deg, #ffffff, #e0e7ff);
+            border-radius: 50%;
+            width: 1.5px;
+            height: 1.5px;
+            animation: starFloat 8s ease-in-out infinite, twinkle 4s ease-in-out infinite alternate;
+            box-shadow: 0 0 4px rgba(255, 255, 255, 0.3);
+        }
+
+        .star:nth-child(2n) {
+            animation: starFloat 12s ease-in-out infinite reverse, twinkle 4s ease-in-out infinite alternate;
+            animation-delay: 1.5s, 0s;
+            background: linear-gradient(45deg, #c4b5fd, #ddd6fe);
+            box-shadow: 0 0 4px rgba(196, 181, 253, 0.3);
+        }
+
+        .star:nth-child(3n) {
+            animation: starFloat 10s ease-in-out infinite, twinkle 4s ease-in-out infinite alternate;
+            animation-delay: 2.5s, 1s;
+            background: linear-gradient(45deg, #fbbf24, #fde047);
+            box-shadow: 0 0 4px rgba(251, 191, 36, 0.3);
+        }
+
+        .star:nth-child(4n) {
+            animation: starFloat 15s ease-in-out infinite reverse, twinkle 4s ease-in-out infinite alternate;
+            animation-delay: 3s, 2s;
+            background: linear-gradient(45deg, #f472b6, #ec4899);
+            box-shadow: 0 0 4px rgba(244, 114, 182, 0.3);
+        }
+
+        .star:nth-child(5n) {
+            animation: starFloat 6s ease-in-out infinite, twinkle 4s ease-in-out infinite alternate;
+            animation-delay: 4s, 1.5s;
+            background: linear-gradient(45deg, #60a5fa, #3b82f6);
+            box-shadow: 0 0 4px rgba(96, 165, 250, 0.4);
+        }
+
+        @keyframes starFloat {
+            0%, 100% { 
+                transform: translateY(0px) translateX(0px) rotate(0deg); 
+            }
+            25% { 
+                transform: translateY(-20px) translateX(10px) rotate(90deg); 
+            }
+            50% { 
+                transform: translateY(-10px) translateX(-15px) rotate(180deg); 
+            }
+            75% { 
+                transform: translateY(-30px) translateX(5px) rotate(270deg); 
+            }
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.3; transform: scale(1); }
+            100% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Main Container */
+        .gallery-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+            min-height: 100%;
+        }
+
+        /* Header */
+        .gallery-header {
+            text-align: center;
+            margin-bottom: 1rem;
+            padding-top: 0.5rem;
+            opacity: 0;
+            transform: translateY(-50px);
+            animation: fadeInDown 1.5s ease-out 0.5s forwards;
+        }
+
+        .gallery-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+            color: #ffffff;
+            letter-spacing: -2px;
+            font-family: 'Inter', 'Helvetica Neue', sans-serif;
+            text-shadow: 0 4px 20px rgba(139, 92, 246, 0.3);
+        }
+
+        .gallery-subtitle {
+            font-size: 1.3rem;
+            color: #e0e7ff;
+            font-weight: 300;
+            opacity: 0.9;
+        }
+
+        /* Gallery Grid */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+            opacity: 0;
+            transform: translateY(50px);
+            animation: fadeInUp 1.5s ease-out 1s forwards;
+        }
+
+        /* Photo Item */
+        .photo-item {
+            position: relative;
+            aspect-ratio: 4/3;
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background: linear-gradient(135deg, 
+                rgba(76, 29, 149, 0.1) 0%, 
+                rgba(45, 27, 105, 0.05) 100%
+            );
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            backdrop-filter: blur(30px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .photo-item:hover {
+            transform: translateY(-8px) scale(1.02);
+            border-color: rgba(139, 92, 246, 0.4);
+            box-shadow: 
+                0 20px 40px rgba(139, 92, 246, 0.2),
+                0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: all 0.4s ease;
+            filter: brightness(0.9) contrast(1.1);
+        }
+
+        .photo-item:hover img {
+            filter: brightness(1) contrast(1.2);
+            transform: scale(1.05);
+        }
+
+        .photo-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+            padding: 1.5rem;
+            transform: translateY(100%);
+            transition: transform 0.4s ease;
+        }
+
+        .photo-item:hover .photo-overlay {
+            transform: translateY(0);
+        }
+
+        .photo-title {
+            color: #ffffff;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .photo-caption {
+            color: #e0e7ff;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Loading placeholder */
+        .photo-loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(76, 29, 149, 0.1);
+            color: #c4b5fd;
+            font-size: 0.9rem;
+        }
+
+        /* Video play overlay */
+        .video-play-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, 
+                rgba(76, 29, 149, 0.9) 0%, 
+                rgba(45, 27, 105, 0.8) 100%
+            );
+            border: 2px solid rgba(139, 92, 246, 0.6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 1.5rem;
+            backdrop-filter: blur(20px);
+            transition: all 0.3s ease;
+            z-index: 2;
+        }
+
+        .photo-item:hover .video-play-overlay {
+            transform: translate(-50%, -50%) scale(1.1);
+            background: linear-gradient(135deg, 
+                rgba(76, 29, 149, 1) 0%, 
+                rgba(45, 27, 105, 0.9) 100%
+            );
+            border-color: rgba(139, 92, 246, 0.8);
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4);
+        }
+
+        /* Lightbox Modal */
+        .lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lightbox.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .lightbox-content {
+            position: relative;
+            max-width: 90%;
+            max-height: 90%;
+            transform: scale(0.8);
+            transition: transform 0.4s ease;
+        }
+
+        .lightbox.active .lightbox-content {
+            transform: scale(1);
+        }
+
+        .lightbox-image, .lightbox-video {
+            max-width: 100%;
+            max-height: 80vh;
+            object-fit: contain;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(139, 92, 246, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .lightbox-video {
+            background: #000000;
+        }
+
+        /* Zoom controls */
+        .zoom-controls {
+            position: absolute;
+            bottom: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .zoom-btn {
+            background: linear-gradient(135deg, 
+                rgba(76, 29, 149, 0.8) 0%, 
+                rgba(45, 27, 105, 0.6) 100%
+            );
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            color: #ffffff;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(20px);
+        }
+
+        .zoom-btn:hover {
+            background: linear-gradient(135deg, 
+                rgba(76, 29, 149, 1) 0%, 
+                rgba(45, 27, 105, 0.8) 100%
+            );
+            border-color: rgba(139, 92, 246, 0.6);
+            transform: scale(1.1);
+        }
+
+        .zoom-level {
+            color: #e0e7ff;
+            font-size: 0.9rem;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        /* Navigation arrows */
+        .nav-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, 
+                rgba(76, 29, 149, 0.8) 0%, 
+                rgba(45, 27, 105, 0.6) 100%
+            );
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            color: #ffffff;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(20px);
+            z-index: 10;
+        }
+
+        .nav-arrow:hover {
+            background: linear-gradient(135deg, 
+                rgba(76, 29, 149, 1) 0%, 
+                rgba(45, 27, 105, 0.8) 100%
+            );
+            border-color: rgba(139, 92, 246, 0.6);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .nav-arrow.prev {
+            left: 2rem;
+        }
+
+        .nav-arrow.next {
+            right: 2rem;
+        }
+
+        /* Close button */
+        .lightbox-close {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            background: linear-gradient(135deg, 
+                rgba(76, 29, 149, 0.8) 0%, 
+                rgba(45, 27, 105, 0.6) 100%
+            );
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            color: #ffffff;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(20px);
+            z-index: 10;
+        }
+
+        .lightbox-close:hover {
+            background: linear-gradient(135deg, 
+                rgba(76, 29, 149, 1) 0%, 
+                rgba(45, 27, 105, 0.8) 100%
+            );
+            border-color: rgba(139, 92, 246, 0.6);
+            transform: scale(1.1);
+        }
+
+        /* Image info */
+        .image-info {
+            position: absolute;
+            top: -80px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: #ffffff;
+        }
+
+        .image-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .image-caption {
+            font-size: 1rem;
+            color: #e0e7ff;
+            opacity: 0.9;
+        }
+
+        .image-counter {
+            position: absolute;
+            top: 2rem;
+            left: 2rem;
+            background: linear-gradient(135deg, 
+                rgba(76, 29, 149, 0.8) 0%, 
+                rgba(45, 27, 105, 0.6) 100%
+            );
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            color: #ffffff;
+            padding: 0.8rem 1.2rem;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            backdrop-filter: blur(20px);
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .gallery-container {
+                padding: 1rem;
+            }
+
+            .gallery-header {
+                margin-bottom: 0.8rem;
+                padding-top: 0.2rem;
+            }
+
+            .gallery-title {
+                font-size: 2.8rem;
+                letter-spacing: -1px;
+                margin-bottom: 0.6rem;
+            }
+
+            .gallery-subtitle {
+                font-size: 1.2rem;
+            }
+
+            .gallery-grid {
+                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+                gap: 1.2rem;
+            }
+
+            .photo-item {
+                aspect-ratio: 1/1;
+            }
+
+            .nav-arrow {
+                width: 55px;
+                height: 55px;
+                font-size: 1.3rem;
+            }
+
+            .nav-arrow.prev {
+                left: 0.5rem;
+            }
+
+            .nav-arrow.next {
+                right: 0.5rem;
+            }
+
+            .lightbox-close {
+                top: 0.5rem;
+                right: 0.5rem;
+                width: 50px;
+                height: 50px;
+                font-size: 1.4rem;
+            }
+
+            .image-counter {
+                top: 0.5rem;
+                left: 0.5rem;
+                padding: 0.7rem 1.1rem;
+                font-size: 0.9rem;
+            }
+
+            .zoom-controls {
+                bottom: -70px;
+                gap: 1rem;
+            }
+
+            .zoom-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 1.3rem;
+            }
+
+            .zoom-level {
+                font-size: 1rem;
+                min-width: 70px;
+            }
+
+            .image-info {
+                top: -90px;
+            }
+
+            .image-title {
+                font-size: 1.3rem;
+            }
+
+            .image-caption {
+                font-size: 1rem;
+            }
+
+            .video-play-overlay {
+                width: 70px;
+                height: 70px;
+                font-size: 1.8rem;
+            }
+
+            .lightbox-content {
+                max-width: 95%;
+                max-height: 90%;
+            }
+
+            .lightbox-image, .lightbox-video {
+                max-height: 75vh;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .gallery-container {
+                padding: 0.8rem;
+            }
+
+            .gallery-header {
+                margin-bottom: 0.6rem;
+                padding-top: 0.1rem;
+            }
+
+            .gallery-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 0.8rem;
+            }
+
+            .gallery-title {
+                font-size: 2.2rem;
+                margin-bottom: 0.5rem;
+            }
+
+            .gallery-subtitle {
+                font-size: 1.1rem;
+            }
+
+            .photo-item {
+                aspect-ratio: 1/1;
+                border-radius: 12px;
+            }
+
+            .photo-overlay {
+                padding: 1rem;
+            }
+
+            .photo-title {
+                font-size: 1rem;
+            }
+
+            .photo-caption {
+                font-size: 0.8rem;
+            }
+
+            .lightbox-content {
+                max-width: 98%;
+                max-height: 95%;
+            }
+
+            .lightbox-image, .lightbox-video {
+                max-height: 70vh;
+                border-radius: 8px;
+            }
+
+            .nav-arrow {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+
+            .nav-arrow.prev {
+                left: 0.3rem;
+            }
+
+            .nav-arrow.next {
+                right: 0.3rem;
+            }
+
+            .lightbox-close {
+                top: 0.3rem;
+                right: 0.3rem;
+                width: 45px;
+                height: 45px;
+                font-size: 1.2rem;
+            }
+
+            .image-counter {
+                top: 0.3rem;
+                left: 0.3rem;
+                padding: 0.5rem 0.8rem;
+                font-size: 0.8rem;
+            }
+
+            .zoom-controls {
+                bottom: -60px;
+                gap: 0.8rem;
+            }
+
+            .zoom-btn {
+                width: 45px;
+                height: 45px;
+                font-size: 1.1rem;
+            }
+
+            .zoom-level {
+                font-size: 0.9rem;
+                min-width: 60px;
+            }
+
+            .image-info {
+                top: -80px;
+            }
+
+            .image-title {
+                font-size: 1.1rem;
+            }
+
+            .image-caption {
+                font-size: 0.9rem;
+            }
+
+            .video-play-overlay {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .gallery-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .gallery-title {
+                font-size: 1.8rem;
+            }
+
+            .photo-item {
+                aspect-ratio: 4/3;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            opacity: 0;
+            animation: fadeIn 2s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="galaxy-bg"></div>
+  <div class="stars" id="stars"></div>
+  <div class="gallery-container"><!-- Header -->
+   <header class="gallery-header">
+    <h1 class="gallery-title" id="gallery-title">Galería de Recuerdos</h1>
+    <p class="gallery-subtitle" id="gallery-subtitle">Momentos capturados entre estrellas</p>
+   </header><!-- Gallery Grid -->
+   <div class="gallery-grid" id="galleryGrid"><!-- Photos will be populated by JavaScript -->
+   </div>
+  </div><!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox">
+   <div class="lightbox-content">
+    <div class="image-counter" id="imageCounter">
+     1 / 8
+    </div><button class="lightbox-close" id="lightboxClose"> <i class="fas fa-times"></i> </button> <button class="nav-arrow prev" id="prevBtn"> <i class="fas fa-chevron-left"></i> </button> <button class="nav-arrow next" id="nextBtn"> <i class="fas fa-chevron-right"></i> </button> <img class="lightbox-image" id="lightboxImage" src="" alt="" style="display: none;">
+    <video class="lightbox-video" id="lightboxVideo" controls style="display: none;">
+     Tu navegador no soporta el elemento video.
+    </video>
+    <div class="zoom-controls" id="zoomControls"><button class="zoom-btn" id="zoomOut"> <i class="fas fa-minus"></i> </button>
+     <div class="zoom-level" id="zoomLevel">
+      100%
+     </div><button class="zoom-btn" id="zoomIn"> <i class="fas fa-plus"></i> </button>
+    </div>
+    <div class="image-info">
+     <div class="image-title" id="imageTitle"></div>
+     <div class="image-caption" id="imageCaption"></div>
+    </div>
+   </div>
+  </div>
+  <script>
+        const defaultConfig = {
+            gallery_title: "Galería de Recuerdos",
+            gallery_subtitle: "Momentos capturados entre estrellas",
+            background_color: "#000000",
+            surface_color: "#2d1b69",
+            text_color: "#cccccc",
+            primary_action_color: "#8b5cf6",
+            secondary_action_color: "#c4b5fd",
+            font_family: "Inter",
+            font_size: 16
+        };
+
+        // Media data with titles and captions (photos and videos)
+        const media = [
+            {
+                src: "pil1.jpg",
+                type: "image",
+                title: "Primer Recuerdo",
+                caption: "La PRIMERA FOTO Y LA ULTIMA"
+            },
+            {
+                src: "pil2.jpg",
+                type: "image",
+                title: "Esa Carta",
+                caption: "Simpre estara en mi billetera"
+            },
+            {
+                src: "pil3.jpg",
+                type: "image",
+                title: "El bendito Snopy",
+                caption: "si nos salio bien :("
+            },
+            {
+                src: "pil4.jpg",
+                type: "image",
+                title: "MINECRAFT",
+                caption: "TE MATE A TUS CERDOS JAJAJ"
+            },
+            {
+                src: "pil5.jpg",
+                type: "image",
+                title: "Me ganabas en todo",
+                caption: "Hasta en clash"
+            },
+            {
+                src: "pil6.jpg",
+                type: "image",
+                title: "COASITAS",
+                caption: "Cartas mas chafas"
+            },
+            {
+                src: "pil7.mp4",
+                type: "video",
+                title: "Estrella Fugaz",
+                caption: "tus ojos eran lo mejor"
+            },
+            {
+                src: "pil8.mp4",
+                type: "video",
+                title: "esos filtros ",
+                caption: "JAJAJAJ"
+            }
+        ];
+
+        // Gallery state
+        let currentMediaIndex = 0;
+        let currentZoom = 1;
+        const minZoom = 0.5;
+        const maxZoom = 3;
+        const zoomStep = 0.25;
+
+        // DOM elements
+        const galleryGrid = document.getElementById('galleryGrid');
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImage = document.getElementById('lightboxImage');
+        const lightboxVideo = document.getElementById('lightboxVideo');
+        const lightboxClose = document.getElementById('lightboxClose');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const zoomInBtn = document.getElementById('zoomIn');
+        const zoomOutBtn = document.getElementById('zoomOut');
+        const zoomLevel = document.getElementById('zoomLevel');
+        const zoomControls = document.getElementById('zoomControls');
+        const imageCounter = document.getElementById('imageCounter');
+        const imageTitle = document.getElementById('imageTitle');
+        const imageCaption = document.getElementById('imageCaption');
+
+        // Create animated background particles
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const numberOfStars = 150;
+
+            for (let i = 0; i < numberOfStars; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                
+                // Random animation delay for more natural effect
+                star.style.animationDelay = Math.random() * 3 + 's';
+                
+                // Random size variation
+                const size = Math.random() * 2 + 1;
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Create gallery grid
+        function createGallery() {
+            galleryGrid.innerHTML = '';
+            
+            media.forEach((item, index) => {
+                const mediaItem = document.createElement('div');
+                mediaItem.className = 'photo-item';
+                
+                if (item.type === 'image') {
+                    mediaItem.innerHTML = `
+                        <div class="photo-loading">
+                            <i class="fas fa-image"></i>
+                            <span style="margin-left: 0.5rem;">Cargando imagen...</span>
+                        </div>
+                        <img src="${item.src}" alt="${item.title}" style="display: none;" 
+                             onerror="this.parentElement.querySelector('.photo-loading').innerHTML='<i class=\\"fas fa-exclamation-triangle\\"></i><span style=\\"margin-left: 0.5rem;\\">Error al cargar imagen</span>';">
+                        <div class="photo-overlay">
+                            <div class="photo-title">${item.title}</div>
+                            <div class="photo-caption">${item.caption}</div>
+                        </div>
+                    `;
+                    
+                    const img = mediaItem.querySelector('img');
+                    const loading = mediaItem.querySelector('.photo-loading');
+                    
+                    img.onload = function() {
+                        loading.style.display = 'none';
+                        img.style.display = 'block';
+                    };
+                    
+                    mediaItem.addEventListener('click', () => {
+                        if (img.style.display === 'block') {
+                            openLightbox(index);
+                        }
+                    });
+                } else if (item.type === 'video') {
+                    mediaItem.innerHTML = `
+                        <div class="photo-loading">
+                            <i class="fas fa-video"></i>
+                            <span style="margin-left: 0.5rem;">Cargando video...</span>
+                        </div>
+                        <video src="${item.src}" style="display: none; width: 100%; height: 100%; object-fit: cover;" 
+                               onerror="this.parentElement.querySelector('.photo-loading').innerHTML='<i class=\\"fas fa-exclamation-triangle\\"></i><span style=\\"margin-left: 0.5rem;\\">Error al cargar video</span>';"
+                               onloadeddata="this.parentElement.querySelector('.photo-loading').style.display='none'; this.style.display='block';">
+                        </video>
+                        <div class="video-play-overlay">
+                            <i class="fas fa-play"></i>
+                        </div>
+                        <div class="photo-overlay">
+                            <div class="photo-title">${item.title}</div>
+                            <div class="photo-caption">${item.caption}</div>
+                        </div>
+                    `;
+                    
+                    mediaItem.addEventListener('click', () => {
+                        const video = mediaItem.querySelector('video');
+                        if (video.style.display === 'block') {
+                            openLightbox(index);
+                        }
+                    });
+                }
+                
+                galleryGrid.appendChild(mediaItem);
+            });
+        }
+
+        // Open lightbox
+        function openLightbox(index) {
+            currentMediaIndex = index;
+            currentZoom = 1;
+            updateLightboxContent();
+            lightbox.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close lightbox
+        function closeLightbox() {
+            // Pause video if playing
+            if (lightboxVideo.style.display === 'block') {
+                lightboxVideo.pause();
+            }
+            lightbox.classList.remove('active');
+            document.body.style.overflow = 'auto';
+            currentZoom = 1;
+            lightboxImage.style.transform = 'scale(1)';
+        }
+
+        // Update lightbox content
+        function updateLightboxContent() {
+            const item = media[currentMediaIndex];
+            
+            // Hide both elements first
+            lightboxImage.style.display = 'none';
+            lightboxVideo.style.display = 'none';
+            
+            if (item.type === 'image') {
+                lightboxImage.src = item.src;
+                lightboxImage.alt = item.title;
+                lightboxImage.style.display = 'block';
+                zoomControls.style.display = 'flex';
+            } else if (item.type === 'video') {
+                lightboxVideo.src = item.src;
+                lightboxVideo.style.display = 'block';
+                zoomControls.style.display = 'none';
+                currentZoom = 1; // Reset zoom for videos
+            }
+            
+            imageTitle.textContent = item.title;
+            imageCaption.textContent = item.caption;
+            imageCounter.textContent = `${currentMediaIndex + 1} / ${media.length}`;
+            updateZoomDisplay();
+        }
+
+        // Navigate to previous media
+        function prevImage() {
+            // Pause current video if playing
+            if (lightboxVideo.style.display === 'block') {
+                lightboxVideo.pause();
+            }
+            currentMediaIndex = (currentMediaIndex - 1 + media.length) % media.length;
+            currentZoom = 1;
+            updateLightboxContent();
+        }
+
+        // Navigate to next media
+        function nextImage() {
+            // Pause current video if playing
+            if (lightboxVideo.style.display === 'block') {
+                lightboxVideo.pause();
+            }
+            currentMediaIndex = (currentMediaIndex + 1) % media.length;
+            currentZoom = 1;
+            updateLightboxContent();
+        }
+
+        // Zoom functions
+        function zoomIn() {
+            if (currentZoom < maxZoom) {
+                currentZoom += zoomStep;
+                updateZoomDisplay();
+            }
+        }
+
+        function zoomOut() {
+            if (currentZoom > minZoom) {
+                currentZoom -= zoomStep;
+                updateZoomDisplay();
+            }
+        }
+
+        function updateZoomDisplay() {
+            if (lightboxImage.style.display === 'block') {
+                lightboxImage.style.transform = `scale(${currentZoom})`;
+            }
+            zoomLevel.textContent = `${Math.round(currentZoom * 100)}%`;
+        }
+
+        // Configuration functions
+        async function onConfigChange(config) {
+            const galleryTitle = document.getElementById('gallery-title');
+            const gallerySubtitle = document.getElementById('gallery-subtitle');
+
+            if (galleryTitle) galleryTitle.textContent = config.gallery_title || defaultConfig.gallery_title;
+            if (gallerySubtitle) gallerySubtitle.textContent = config.gallery_subtitle || defaultConfig.gallery_subtitle;
+
+            // Apply colors
+            const backgroundColor = config.background_color || defaultConfig.background_color;
+            const surfaceColor = config.surface_color || defaultConfig.surface_color;
+            const textColor = config.text_color || defaultConfig.text_color;
+            const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+            const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+
+            // Apply font
+            const customFont = config.font_family || defaultConfig.font_family;
+            const baseFontStack = '-webkit-system-font, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            document.body.style.fontFamily = `${customFont}, ${baseFontStack}`;
+
+            // Apply font size
+            const baseSize = config.font_size || defaultConfig.font_size;
+            document.body.style.fontSize = `${baseSize}px`;
+        }
+
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [
+                    {
+                        get: () => config.background_color || defaultConfig.background_color,
+                        set: (value) => {
+                            config.background_color = value;
+                            window.elementSdk.setConfig({ background_color: value });
+                        }
+                    },
+                    {
+                        get: () => config.surface_color || defaultConfig.surface_color,
+                        set: (value) => {
+                            config.surface_color = value;
+                            window.elementSdk.setConfig({ surface_color: value });
+                        }
+                    },
+                    {
+                        get: () => config.text_color || defaultConfig.text_color,
+                        set: (value) => {
+                            config.text_color = value;
+                            window.elementSdk.setConfig({ text_color: value });
+                        }
+                    },
+                    {
+                        get: () => config.primary_action_color || defaultConfig.primary_action_color,
+                        set: (value) => {
+                            config.primary_action_color = value;
+                            window.elementSdk.setConfig({ primary_action_color: value });
+                        }
+                    },
+                    {
+                        get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+                        set: (value) => {
+                            config.secondary_action_color = value;
+                            window.elementSdk.setConfig({ secondary_action_color: value });
+                        }
+                    }
+                ],
+                borderables: [],
+                fontEditable: {
+                    get: () => config.font_family || defaultConfig.font_family,
+                    set: (value) => {
+                        config.font_family = value;
+                        window.elementSdk.setConfig({ font_family: value });
+                    }
+                },
+                fontSizeable: {
+                    get: () => config.font_size || defaultConfig.font_size,
+                    set: (value) => {
+                        config.font_size = value;
+                        window.elementSdk.setConfig({ font_size: value });
+                    }
+                }
+            };
+        }
+
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ["gallery_title", config.gallery_title || defaultConfig.gallery_title],
+                ["gallery_subtitle", config.gallery_subtitle || defaultConfig.gallery_subtitle]
+            ]);
+        }
+
+        // Event listeners
+        lightboxClose.addEventListener('click', closeLightbox);
+        prevBtn.addEventListener('click', prevImage);
+        nextBtn.addEventListener('click', nextImage);
+        zoomInBtn.addEventListener('click', zoomIn);
+        zoomOutBtn.addEventListener('click', zoomOut);
+
+        // Click outside to close
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) {
+                closeLightbox();
+            }
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (!lightbox.classList.contains('active')) return;
+            
+            switch(e.key) {
+                case 'Escape':
+                    closeLightbox();
+                    break;
+                case 'ArrowLeft':
+                    prevImage();
+                    break;
+                case 'ArrowRight':
+                    nextImage();
+                    break;
+                case '+':
+                case '=':
+                    zoomIn();
+                    break;
+                case '-':
+                    zoomOut();
+                    break;
+            }
+        });
+
+        // Mouse wheel zoom (only for images)
+        lightboxImage.addEventListener('wheel', (e) => {
+            if (lightboxImage.style.display === 'block') {
+                e.preventDefault();
+                if (e.deltaY < 0) {
+                    zoomIn();
+                } else {
+                    zoomOut();
+                }
+            }
+        });
+
+        // Touch gestures for mobile (only for images)
+        let touchStartDistance = 0;
+        let touchStartZoom = 1;
+
+        lightboxImage.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 2 && lightboxImage.style.display === 'block') {
+                touchStartDistance = Math.hypot(
+                    e.touches[0].pageX - e.touches[1].pageX,
+                    e.touches[0].pageY - e.touches[1].pageY
+                );
+                touchStartZoom = currentZoom;
+            }
+        });
+
+        lightboxImage.addEventListener('touchmove', (e) => {
+            if (e.touches.length === 2 && lightboxImage.style.display === 'block') {
+                e.preventDefault();
+                const currentDistance = Math.hypot(
+                    e.touches[0].pageX - e.touches[1].pageX,
+                    e.touches[0].pageY - e.touches[1].pageY
+                );
+                const scale = currentDistance / touchStartDistance;
+                const newZoom = Math.max(minZoom, Math.min(maxZoom, touchStartZoom * scale));
+                currentZoom = newZoom;
+                updateZoomDisplay();
+            }
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            createStars();
+            createGallery();
+
+            // Initialize SDK
+            if (window.elementSdk) {
+                window.elementSdk.init({
+                    defaultConfig,
+                    onConfigChange,
+                    mapToCapabilities,
+                    mapToEditPanelValues
+                });
+            }
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99e51677e39831c5',t:'MTc2MzEwODQwNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
